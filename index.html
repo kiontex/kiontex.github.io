@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Key at a Time</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M32 10 L50 18 V32 C50 43.5 42.3 52.2 32 55 C21.7 52.2 14 43.5 14 32 V18 Z' fill='%231e293b' stroke='%233b82f6' stroke-width='3.5' stroke-linejoin='round'/%3E%3Crect x='24' y='30' width='16' height='13' rx='3' fill='%236ee7b7'/%3E%3Cpath d='M27 30 V25 A5 5 0 0 1 37 25 V30' fill='none' stroke='%236ee7b7' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36.5' r='2' fill='%230f172a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-deep: #0f172a;
+      --border: #334155;
+      --divider: #475569;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --act: #0d9488;
+      --act-hover: #0f766e;
+      --bad: #dc2626;
+      --bad-hover: #b91c1c;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0 auto;
+      max-width: 580px;
+      padding: 20px 14px 36px;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    hr.sec-divider {
+      border: 0;
+      height: 1px;
+      background: var(--divider);
+      margin: 20px 0;
+      opacity: 0.65;
+    }
+
+    [hidden] { display: none !important; }
+    [hidden] + hr.sec-divider { display: none !important; }
+
+    h1 {
+      font-size: 1.24rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--text);
+    }
+
+    p, li {
+      margin: 4px 0 10px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Symmetric card layout */
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .top-head,
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .env-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .env-grid label {
+      margin-top: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .env-grid select {
+      margin-top: 4px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+    }
+
+    .head-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-mini {
+      width: auto;
+      margin-top: 0;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      min-height: 32px;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-mini:hover {
+      border-color: var(--muted);
+      background: #162032;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    /* Seed words grid */
+    .seed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .seed-word {
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .seed-word span {
+      color: var(--muted);
+      font-size: 0.72rem;
+      min-width: 16px;
+    }
+
+    /* Forms */
+    label {
+      display: block;
+      margin-top: 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    input, select, textarea, button {
+      font: inherit;
+      width: 100%;
+      padding: 10px 11px;
+      margin-top: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-deep);
+      color: var(--text);
+    }
+
+    input[readonly] {
+      background: #162032;
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #64748b;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    input[type="range"] {
+      padding: 4px 0;
+      border: none;
+      background: transparent;
+      accent-color: var(--act);
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      accent-color: var(--amber);
+      transform: scale(1.1);
+      cursor: pointer;
+    }
+
+    input.mono, textarea.mono {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+    }
+
+    button {
+      background: var(--act);
+      border-color: var(--act);
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-top: 12px;
+      min-height: 42px;
+      transition: opacity 0.15s, border-color 0.15s;
+    }
+
+    button:hover { background: var(--act-hover); border-color: var(--act-hover); }
+
+    button.alt {
+      background: var(--card-deep);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button.alt:hover { border-color: var(--muted); background: #162032; }
+
+    button.danger {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #ffffff;
+    }
+
+    button.danger:hover { background: var(--bad-hover); border-color: var(--bad-hover); }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    details {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #162032;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "▾"; color: var(--muted); }
+    details[open] summary::after { content: "▴"; }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--card-deep);
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tabs button {
+      margin-top: 0;
+      min-height: 36px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      flex: 1;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tabs button.inactive {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Inner simulated browser tab */
+    .browser-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+
+    /* Inner message boxes (same geometry in Extension and Message Block) */
+    .msg-box {
+      background: var(--card-deep);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .msg-box.ok {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.2);
+    }
+
+    .msg-box.wrn {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.22);
+    }
+
+    .msg-box.err {
+      border-color: var(--red);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.25);
+    }
+
+    .confirm-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--card-deep);
+      border: 1px solid var(--amber);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #fde68a;
+      cursor: pointer;
+    }
+
+    .dev-card {
+      background: var(--card-deep);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #334155;
+      color: #cbd5e1;
+    }
+
+    .badge.ok { background: #065f46; color: #a7f3d0; }
+    .badge.rev { background: #7f1d1d; color: #fecaca; }
+
+    /* Air-gapped Offline Token T1 (hardware device look) */
+    #token.phone-box {
+      background: #090d16;
+      border: 2px solid #475569;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .t1-map {
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      margin: 8px 0 12px;
+      line-height: 1.55;
+    }
+
+    .t1-map strong { color: #6ee7b7; }
+
+    .t1-sublabel {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+
+    .t1-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .t1-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .t1-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), 0 4px 12px rgba(59, 130, 246, 0.18);
+    }
+
+    .t1-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .t1-code-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .t1-code {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #6ee7b7;
+    }
+
+    .t1-copy {
+      width: auto;
+      min-height: 30px;
+      margin-top: 0;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      background: #334155;
+      border: 1px solid #475569;
+      color: var(--text);
+      border-radius: 6px;
+    }
+
+    .t1-copy:hover {
+      background: #475569;
+      border-color: #64748b;
+    }
+
+    .t1-card.active .t1-copy {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    footer {
+      text-align: center;
+      padding-top: 2px;
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+      color: var(--text);
+    }
+
+    @media (max-width: 440px) {
+      .env-grid, .t1-grid { grid-template-columns: 1fr; }
+      .seed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BLOCK 1: ENVIRONMENT CONTROLS -->
+  <section id="controlSection">
+    <div class="top-head">
+      <h1>One Key at a Time</h1>
+      <button type="button" class="btn-mini" id="btnResetDemo">↻ Reset Demo</button>
+    </div>
+
+    <div class="env-grid">
+      <label>Device
+        <select id="selectDevice">
+          <option value="D1">D1 · Main PC</option>
+          <option value="D2">D2 · New Phone</option>
+        </select>
+      </label>
+      <label>Server
+        <select id="selectServer">
+          <option value="S1">S1 · Personal (E1, E2, E3)</option>
+          <option value="S2">S2 · Work (E4)</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- INITIAL SETUP -->
+  <section id="stepSetup">
+    <div class="sec-head">
+      <h2>🔐 Create Vault on <span class="srvName">S1</span></h2>
+      <span class="pill devName">D1</span>
+    </div>
+    <p>Back up this independent recovery phrase for <strong class="srvName">S1</strong>. The server never sees your words or which sites you store.</p>
+
+    <div id="seedGrid0" class="seed-grid"></div>
+
+    <div class="row">
+      <button type="button" class="alt" id="btnGenSeed">New Words</button>
+      <button type="button" class="alt" id="btnCopyWords">Copy Words</button>
+    </div>
+
+    <details>
+      <summary>Advanced options (word count, edit phrase, or Hex)</summary>
+      <label>Word count
+        <select id="selWordCount">
+          <option value="12" selected>12 words (Recommended · 32 hex)</option>
+          <option value="15">15 words (40 hex)</option>
+          <option value="18">18 words (48 hex)</option>
+          <option value="24">24 words (64 hex)</option>
+        </select>
+      </label>
+      <label>Edit or paste words manually
+        <textarea id="inputSeed0" class="mono" rows="2"></textarea>
+      </label>
+      <label>Hexadecimal Equivalent (<span id="lblHexLen">32</span> chars)
+        <div class="row">
+          <input id="inputHex0" class="mono" maxlength="64">
+          <button type="button" class="alt" id="btnCopyHex" style="width:auto; white-space:nowrap; margin-top:4px;">Copy hex</button>
+        </div>
+      </label>
+    </details>
+
+    <label>Quick PIN on <span class="devName">D1</span> for <span class="srvName">S1</span> (4–6 digits)
+      <input id="inputPin0" inputmode="numeric" maxlength="6" value="1234">
+    </label>
+
+    <label>2FA Code <span class="srvName">S1</span> (👇 Copy from T1)
+      <input id="codeSetup" inputmode="numeric" placeholder="Paste 2FA code from T1">
+    </label>
+
+    <button id="btnCreateVault">Create Vault &amp; Activate <span class="srvName">S1</span></button>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- SEED LOGIN / DEVICE LINKING -->
+  <section id="stepLinkDevice" hidden>
+    <div class="sec-head">
+      <h2>🔑 Link <span class="devName">D2</span> to <span class="srvName">S1</span></h2>
+      <span class="pill">Seed Recovery</span>
+    </div>
+    <p>Enter your recovery phrase for <strong class="srvName">S1</strong> and the <strong>2FA <span class="srvName">S1</span></strong> code from your offline token.</p>
+
+    <label>Recovery method
+      <select id="selLoginMode">
+        <option value="words" selected>Seed phrase (12, 15, 18, or 24 words)</option>
+        <option value="hex">Hexadecimal key</option>
+      </select>
+    </label>
+
+    <div id="boxLoginWords">
+      <label>Seed words for <span class="srvName">S1</span>
+        <textarea id="inputSeedLogin" class="mono" rows="2" placeholder="Space-separated words..."></textarea>
+      </label>
+    </div>
+
+    <div id="boxLoginHex" hidden>
+      <label>Hexadecimal key for <span class="srvName">S1</span>
+        <input id="inputHexLogin" type="password" class="mono" maxlength="64" placeholder="Hexadecimal key...">
+      </label>
+    </div>
+
+    <label>2FA Code <span class="srvName">S1</span> (👇 Copy from T1)
+      <input id="codeLogin" inputmode="numeric" placeholder="Paste 2FA code from T1">
+    </label>
+
+    <div id="boxPinNewDevice" hidden>
+      <label>Set a quick PIN for <span class="devName">D2</span> (4–6 digits)
+        <input id="inputPinNewDevice" inputmode="numeric" maxlength="6" value="1234">
+      </label>
+    </div>
+
+    <button id="btnLinkDevice">Link &amp; Unlock</button>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- PIN UNLOCK -->
+  <section id="stepPinUnlock" hidden>
+    <div class="sec-head">
+      <h2>🔒 Extension Locked</h2>
+      <span class="pill"><span class="devName">D1</span> · <span class="srvName">S1</span></span>
+    </div>
+    <p>Enter your <strong>quick PIN</strong> to unlock <strong class="srvName">S1</strong> (max 3 attempts; all keys in RAM are cleared when locked).</p>
+    <label>PIN for <span class="devName">D1</span>
+      <input id="inputPinUnlock" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 digit PIN">
+    </label>
+    <button id="btnUnlockPin">Unlock</button>
+    <button class="alt" id="btnGoFullLogin">Forgot PIN / Use Seed Words + 2FA</button>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- BLOCK 2: WEB BROWSER -->
+  <section id="browserSection" hidden>
+    <div class="sec-head">
+      <h2>🌐 Web Browser</h2>
+      <div class="head-actions">
+        <span class="pill" id="siteHostBadge">No site</span>
+        <button type="button" class="btn-mini" id="btnToggleExt">🧩 Extension</button>
+      </div>
+    </div>
+
+    <label style="margin-top:0;">Website to test
+      <select id="urlSelect">
+        <option value="" selected>— Choose a URL to test —</option>
+        <option value="https://bank.example">https://bank.example (E1: Bank · in S1)</option>
+        <option value="https://social.example">https://social.example (E2: Social · in S1)</option>
+        <option value="https://mail.example">https://mail.example (E3: Mail · new)</option>
+        <option value="https://corp.example">https://corp.example (E4: Corp · S2 only)</option>
+        <option value="https://bank-examp1e.com">https://bank-examp1e.com (Fake / Phishing site)</option>
+        <option value="http://bank.example">http://bank.example (Unencrypted HTTP)</option>
+      </select>
+    </label>
+
+    <div id="webLoginBox" class="browser-box" hidden>
+      <label style="margin-top:0;">Username / Email
+        <input id="webUser" type="text" readonly placeholder="—">
+      </label>
+      <label>Password
+        <input id="webPass" type="password" readonly class="mono" placeholder="—">
+      </label>
+      <label id="labelSite2FA">Site 2FA Code<input id="codeSite" inputmode="numeric" placeholder="Paste site code (E1..E4)"></label>
+      <button id="btnSiteSignIn">Sign In to Website</button>
+    </div>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- BLOCK 3A: EXTENSION DAILY USE -->
+  <section id="extDailySection" hidden>
+    <div class="sec-head">
+      <h2>🧩 Extension (<span class="devName">D1</span> → <span class="srvName">S1</span>)</h2>
+      <div class="head-actions">
+        <button type="button" class="btn-mini" id="btnLockExt">Lock</button>
+        <button type="button" class="btn-mini" id="btnOpenConfig">Settings</button>
+      </div>
+    </div>
+
+    <div id="extNoUrlPanel" class="msg-box" hidden>
+      Select a URL in the browser above to autofill or save an account.
+    </div>
+
+    <!-- Phishing alert (red border) -->
+    <div id="extPhishingPanel" class="msg-box err" hidden>
+      <strong>🚨 PHISHING ALERT DETECTED</strong>
+      <div id="txtPhishingDetail" style="margin-top:4px;"></div>
+    </div>
+
+    <!-- Existing entry -->
+    <div id="extExistingPanel" hidden>
+      <label style="margin-top:0;">2FA Code <span class="srvName">S1</span> (👇 Copy from T1)
+        <input id="codeRead" inputmode="numeric" placeholder="Paste 2FA code from T1">
+      </label>
+      <button id="btnFillSite">Autofill on This Site</button>
+
+      <!-- Decrypted private note (visible inside extension only, never sent to webpage) -->
+      <div id="boxDecryptedNote" class="msg-box ok" style="margin-top:12px;" hidden>
+        <strong>📝 Private Note (extension only):</strong>
+        <div id="txtDecryptedNote" style="margin-top:4px; white-space:pre-wrap;"></div>
+      </div>
+
+      <details id="detExistingActions">
+        <summary>Update password, notes, restore, or delete</summary>
+
+        <h3>Update entry (1 step + 2FA)</h3>
+        <p>The previous version is kept for 30 days in case the website update fails.</p>
+        <label>Username / Email
+          <input id="updUser" type="text" value="alex.user@example.com">
+        </label>
+        <div class="row">
+          <label style="flex:1;">Length: <span id="lblUpdLen">20</span>
+            <input id="updLen" type="range" min="12" max="32" value="20">
+          </label>
+          <label style="flex:1;">Symbols
+            <select id="updSym">
+              <option value="1" selected>Yes (!@#$%&*)</option>
+              <option value="0">No symbols</option>
+            </select>
+          </label>
+        </div>
+        <label>New password
+          <div class="row">
+            <input id="updPass" type="text" class="mono">
+            <button type="button" class="alt" id="btnGenUpdPass" style="width:auto; white-space:nowrap; margin-top:4px;">Generate</button>
+          </div>
+        </label>
+        <label>Private notes (optional · e.g. ATM PIN)
+          <textarea id="updNotes" rows="2" placeholder="e.g. ATM PIN: 4821..."></textarea>
+        </label>
+        <label>2FA Code <span class="srvName">S1</span> (to update)
+          <input id="codeUpdate" inputmode="numeric" placeholder="Paste 2FA code from T1">
+        </label>
+        <button id="btnUpdateEntry">Save Changes</button>
+
+        <h3>History &amp; Trash</h3>
+        <label>2FA Code <span class="srvName">S1</span> (to restore or delete)
+          <input id="codeDelete" inputmode="numeric" placeholder="Paste 2FA code from T1">
+        </label>
+        <div id="boxPreviousPass" hidden>
+          <button type="button" class="alt" id="btnRestorePrevious">Revert to previous password (30d)</button>
+        </div>
+        <button type="button" class="danger" id="btnDeleteEntry">Move Entry to Trash</button>
+      </details>
+    </div>
+
+    <!-- New entry -->
+    <div id="extNewPanel" hidden>
+      <div class="msg-box wrn">
+        No saved account for <strong id="lblNewHost">mail.example</strong> on <strong class="srvName">S1</strong>.
+      </div>
+
+      <div id="boxTrashExists" class="msg-box wrn" style="margin-top:10px;" hidden>
+        This account is in the trash on <span class="srvName">S1</span>.
+        <label>2FA Code <span class="srvName">S1</span>
+          <input id="codeTrash" inputmode="numeric" placeholder="Paste 2FA code from T1">
+        </label>
+        <button type="button" class="alt" id="btnRestoreTrash">Restore from Trash</button>
+      </div>
+
+      <h3>Save new account (1 step + 2FA)</h3>
+      <label>Username / Email
+        <input id="newUser" type="text" value="alex.user@example.com">
+      </label>
+      <div class="row">
+        <label style="flex:1;">Length: <span id="lblNewLen">20</span>
+          <input id="newLen" type="range" min="12" max="32" value="20">
+        </label>
+        <label style="flex:1;">Symbols
+          <select id="newSym">
+            <option value="1" selected>Yes (!@#$%&*)</option>
+            <option value="0">No symbols</option>
+          </select>
+        </label>
+      </div>
+      <label>Password
+        <div class="row">
+          <input id="newPass" type="text" class="mono">
+          <button type="button" class="alt" id="btnGenPass" style="width:auto; white-space:nowrap; margin-top:4px;">Generate</button>
+        </div>
+      </label>
+      <label>Private notes (optional · extension only)
+        <textarea id="newNotes" rows="2" placeholder="e.g. ATM PIN: 4821..."></textarea>
+      </label>
+
+      <label class="confirm-check">
+        <input type="checkbox" id="chkConfirmNewUrl">
+        <span>I confirm I verified the browser URL and this is a legitimate site (anti-phishing).</span>
+      </label>
+
+      <label>2FA Code <span class="srvName">S1</span> (👇 Copy from T1)
+        <input id="codeSave" inputmode="numeric" placeholder="Paste 2FA code from T1">
+      </label>
+      <button id="btnSaveEntry">Save to <span class="srvName">S1</span></button>
+    </div>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- BLOCK 3B: EXTENSION SETTINGS -->
+  <section id="extConfigSection" hidden>
+    <div class="sec-head">
+      <h2>⚙️ Settings (<span class="devName">D1</span> → <span class="srvName">S1</span>)</h2>
+      <div class="head-actions">
+        <button type="button" class="btn-mini" id="btnCloseConfig">← Back</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="tabCfgBackup">Backup</button>
+      <button id="tabCfgDevices" class="inactive">Devices</button>
+      <button id="tabCfgSecurity" class="inactive">PIN &amp; Tests</button>
+    </div>
+
+    <div id="panelCfgBackup">
+      <h3>Export encrypted vault from <span class="srvName">S1</span></h3>
+      <p>Exports encrypted blobs only (never your seed phrase).</p>
+      <label>Seed phrase or Hex for <span class="srvName">S1</span>
+        <input id="bkKey" type="password" class="mono" placeholder="Seed words or hex key...">
+      </label>
+      <label>2FA Code <span class="srvName">S1</span>
+        <input id="bk2FA" inputmode="numeric" placeholder="Paste 2FA code from T1">
+      </label>
+      <button id="btnExportBackup">Export Backup</button>
+      <div id="boxExportData" hidden style="margin-top:10px;">
+        <textarea id="txtBackup" class="mono" rows="3" readonly></textarea>
+      </div>
+
+      <h3>Import backup into <span class="srvName">S1</span></h3>
+      <textarea id="txtImport" class="mono" rows="3" placeholder="Paste encrypted JSON here..."></textarea>
+      <label>Seed phrase or Hex for <span class="srvName">S1</span>
+        <input id="impKey" type="password" class="mono" placeholder="Seed words or hex key...">
+      </label>
+      <label>2FA Code <span class="srvName">S1</span>
+        <input id="imp2FA" inputmode="numeric" placeholder="Paste 2FA code from T1">
+      </label>
+      <button class="alt" id="btnImportBackup">Import into <span class="srvName">S1</span></button>
+    </div>
+
+    <div id="panelCfgDevices" hidden>
+      <p>Devices on <strong class="srvName">S1</strong>. Revoking removes access on that server immediately.</p>
+      <div id="deviceList"></div>
+      <label>Seed phrase or Hex for <span class="srvName">S1</span> (required to revoke)
+        <input id="devKey" type="password" class="mono" placeholder="Seed words or hex key...">
+      </label>
+      <label>2FA Code <span class="srvName">S1</span>
+        <input id="dev2FA" inputmode="numeric" placeholder="Paste 2FA code from T1">
+      </label>
+    </div>
+
+    <div id="panelCfgSecurity" hidden>
+      <h3>Change quick PIN on <span class="devName">D1</span> (<span class="srvName">S1</span>)</h3>
+      <div class="row">
+        <input id="newPinInput" inputmode="numeric" maxlength="6" placeholder="New PIN (4–6 digits)">
+        <button type="button" id="btnChangePin" style="width:auto; white-space:nowrap; margin-top:4px;">Save PIN</button>
+      </div>
+
+      <h3>Inactivity Auto-Lock</h3>
+      <p>If idle for this duration, all keys are wiped from RAM and the quick PIN is required again.</p>
+      <label style="margin-top:4px;">Idle timeout
+        <select id="selAutoLockMin">
+          <option value="1">1 minute</option>
+          <option value="5" selected>5 minutes (Recommended)</option>
+          <option value="15">15 minutes</option>
+          <option value="0">Disabled</option>
+        </select>
+      </label>
+      <button type="button" class="alt" id="btnSimulateIdle">⏳ Simulate Inactivity Now</button>
+
+      <h3>Expiration Simulation (Testing Only)</h3>
+      <p>Current simulated day: <strong id="lblSimDay">0</strong>. Previous passwords and trashed items purge after 30 days.</p>
+      <button type="button" class="alt" id="btnSimulate30Days">⏩ Advance 30 Days</button>
+    </div>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- BLOCK 4: MESSAGES (TWO-LAYER STRUCTURE + COLORED BORDER) -->
+  <section id="messageSection">
+    <div id="statusBar" class="msg-box ok">
+      👇 Save your 12 words, set a PIN, and click <strong>Copy</strong> on <strong>2FA S1</strong> below to create your vault.
+    </div>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- BLOCK 5: OFFLINE HARDWARE TOKEN T1 -->
+  <section id="token" class="phone-box">
+    <div class="sec-head" style="margin-bottom:8px;">
+      <h2>📱 T1 · Offline Token</h2>
+      <span class="pill">Air-Gapped</span>
+    </div>
+    <p>Isolated offline device. Clicking <strong>Copy</strong> copies and pastes the code above to simulate manual transfer.</p>
+
+    <div class="t1-map">
+      <div><strong>S1:</strong> <span id="t1MapS1">Uninitialized</span></div>
+      <div><strong>S2:</strong> <span id="t1MapS2">Uninitialized</span></div>
+    </div>
+
+    <div class="t1-sublabel">Vault Servers</div>
+    <div class="t1-grid">
+      <div id="card-s1" class="t1-card">
+        <div class="t1-card-top"><span>2FA S1</span><span>Personal</span></div>
+        <div class="t1-code-row">
+          <span id="val-s1" class="t1-code">------</span>
+          <button type="button" class="t1-copy" id="btnCopyS1">Copy</button>
+        </div>
+      </div>
+      <div id="card-s2" class="t1-card">
+        <div class="t1-card-top"><span>2FA S2</span><span>Work</span></div>
+        <div class="t1-code-row">
+          <span id="val-s2" class="t1-code">------</span>
+          <button type="button" class="t1-copy" id="btnCopyS2">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="t1-sublabel">External Services</div>
+    <div class="t1-grid">
+      <div id="card-e1" class="t1-card">
+        <div class="t1-card-top"><span>E1</span><span>Bank</span></div>
+        <div class="t1-code-row">
+          <span id="val-e1" class="t1-code">------</span>
+          <button type="button" class="t1-copy" id="btnCopyE1">Copy</button>
+        </div>
+      </div>
+      <div id="card-e2" class="t1-card">
+        <div class="t1-card-top"><span>E2</span><span>Social</span></div>
+        <div class="t1-code-row">
+          <span id="val-e2" class="t1-code">------</span>
+          <button type="button" class="t1-copy" id="btnCopyE2">Copy</button>
+        </div>
+      </div>
+      <div id="card-e3" class="t1-card">
+        <div class="t1-card-top"><span>E3</span><span>Mail</span></div>
+        <div class="t1-code-row">
+          <span id="val-e3" class="t1-code">------</span>
+          <button type="button" class="t1-copy" id="btnCopyE3">Copy</button>
+        </div>
+      </div>
+      <div id="card-e4" class="t1-card">
+        <div class="t1-card-top"><span>E4</span><span>Corp</span></div>
+        <div class="t1-code-row">
+          <span id="val-e4" class="t1-code">------</span>
+          <button type="button" class="t1-copy" id="btnCopyE4">Copy</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="sec-divider">
+
+  <!-- BLOCK 6: ARCHITECTURE -->
+  <section id="architectureSection">
+    <div class="sec-head">
+      <h2>📘 Project Architecture</h2>
+    </div>
+    <p>Core design principles of <strong>One Key at a Time</strong>:</p>
+    <ul>
+      <li><strong>One key at a time:</strong> the extension never decrypts the entire vault into RAM simultaneously; locking wipes all session keys and plaintext data from memory.</li>
+      <li><strong>Domain-bound encryption + Anti-Phishing:</strong> each entry is authenticated against the exact HTTPS origin and checks for lookalike domains before saving or accepting 2FA.</li>
+      <li><strong>Out-of-band authorization (T1):</strong> sensitive actions require a one-time code from an air-gapped offline device.</li>
+      <li><strong>Multi-server isolation:</strong> S1 and S2 use independent seed phrases and share zero metadata.</li>
+    </ul>
+  </section>
+
+  <hr class="sec-divider">
+
+  <footer>
+    <a href="https://github.com/kiontex" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+  </footer>
+
+  <script src="wordlist-en.js"></script>
+  <script src="seed.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
