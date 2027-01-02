@@ -1,4 +1,4 @@
-# One Key at a Time — Protocol Specification & Pseudocode (v1.0.0)
+# One Key at a Time — Protocol Specification & Pseudocode (v1.0.1)
 
 > **Note:** This document is the functional and cryptographic specification for the **One Key at a Time** protocol, aligned with the live interactive prototype at [https://kiontex.github.io](https://kiontex.github.io) (`index.html`, `app.js`, `seed.js`, and `wordlist-en.js`). If any other document conflicts with these rules, this specification takes precedence.
 
@@ -35,7 +35,7 @@ All client-side cryptography runs on the native **Web Crypto API**:
 
 1. **Root Entropy (BIP-39 Words / Hexadecimal):**
    - English 2048-word BIP-39 list (`wordlist-en.js`, `BIP39_EN`) supporting **12, 15, 18, or 24 words**, mapped 1:1 with exact **32, 40, 48, or 64 hex characters** (128 to 256 bits) in `seed.js`.
-   - *Implementation note:* `seed.js` performs direct bit-packing between raw entropy bits and 11-bit BIP-39 word indices without enforcing Bitcoin's trailing SHA-256 checksum constraint on manual entry.
+   - `seed.js` applies and verifies the standard BIP-39 checksum (first `ENT/32` bits of `SHA-256(entropy)`). Keys are derived from the entropy itself, not from the BIP-39 mnemonic-to-seed function.
 
 2. **Per-Server Key Derivation (`deriveAllFromRootHex`):**
 ```text
@@ -80,7 +80,7 @@ box = AES-256-GCM(Key C, iv=random 96 bits, plaintext=JSON({ user, pass, notes }
 2. IF PIN is invalid:
      - Increment failure counter.
      - IF failures >= 3:
-         Wipe Key B1 on D1, delete Key A1 and PIN record on S1, clear RAM/DOM,
+         Wipe Key B1 on D1, delete Key A1 and PIN record on S1, clear all session keys (S1 and S2) and DOM,
          and require full recovery via Seed + 2FA S1.
 3. IF PIN is valid:
      a. S1 releases Key A1 to D1.
@@ -171,6 +171,7 @@ box = AES-256-GCM(Key C, iv=random 96 bits, plaintext=JSON({ user, pass, notes }
      - Requires Seed/Hex of S1 + 2FA S1.
      - S1 deletes Key A2 and D2's PIN record; D2's RAM session keys are cleared.
      - D2 loses access immediately without affecting D1 or re-encrypting the vault.
+     - D2 can be linked again only through Step 2 (Seed + 2FA S1 + new PIN).
 4. Change quick PIN:
      - Within an unlocked session (Settings -> PIN & Tests), user sets a new 4–6 digit PIN
        for the current device on the active server.

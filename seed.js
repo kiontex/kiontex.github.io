@@ -34,6 +34,51 @@ const SEED_LENGTHS = {
 };
 const HEX_TO_WORD_COUNT = { 32: 12, 40: 15, 48: 18, 64: 24 };
 
+// Synchronous SHA-256, used only for the BIP-39 checksum
+function sha256Bytes(data) {
+  const K = [], H = [];
+  for (let n = 2; K.length < 64; n++) {
+    let prime = true;
+    for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+    if (!prime) continue;
+    if (H.length < 8) H.push((Math.sqrt(n) % 1 * 2 ** 32) >>> 0);
+    K.push((Math.cbrt(n) % 1 * 2 ** 32) >>> 0);
+  }
+  const len = (((data.length + 8) >> 6) + 1) * 64;
+  const msg = new Uint8Array(len);
+  msg.set(data);
+  msg[data.length] = 0x80;
+  const view = new DataView(msg.buffer);
+  view.setUint32(len - 4, data.length * 8);
+  const rot = (x, n) => (x >>> n) | (x << (32 - n));
+  const w = new Uint32Array(64);
+  for (let off = 0; off < len; off += 64) {
+    for (let i = 0; i < 64; i++) {
+      w[i] = i < 16 ? view.getUint32(off + i * 4)
+        : w[i - 16] + (rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3))
+          + w[i - 7] + (rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10));
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) >>> 0; });
+  }
+  const out = new Uint8Array(32);
+  const outView = new DataView(out.buffer);
+  H.forEach((v, i) => outView.setUint32(i * 4, v));
+  return out;
+}
+
+// BIP-39 checksum: first ENT/32 bits of SHA-256(entropy)
+function checksumBits(hex) {
+  const bytes = new Uint8Array(hex.match(/../g).map(b => parseInt(b, 16)));
+  return sha256Bytes(bytes)[0].toString(2).padStart(8, "0").slice(0, bytes.length / 4);
+}
+
 // Converts 12, 15, 18, or 24 seed words into their exact hex string (32, 40, 48, or 64 chars)
 function wordsToExactHex(phrase) {
   const words = phrase.trim().toLowerCase().split(/\s+/).filter(Boolean);
@@ -52,6 +97,7 @@ function wordsToExactHex(phrase) {
   for (let i = 0; i < entropyBits.length; i += 4) {
     hex += parseInt(entropyBits.slice(i, i + 4), 2).toString(16);
   }
+  if (bitStream.slice(spec.bits) !== checksumBits(hex)) return null;
   return hex;
 }
 
@@ -67,9 +113,7 @@ function exactHexToWords(hexStr) {
   }
 
   const totalBitsNeeded = wordCount * 11;
-  while (bitStream.length < totalBitsNeeded) {
-    bitStream += "0";
-  }
+  bitStream += checksumBits(clean);
 
   const words = [];
   for (let i = 0; i < totalBitsNeeded; i += 11) {

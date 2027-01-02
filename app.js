@@ -228,7 +228,8 @@ function clearSensitiveDisplay() {
     "updUser", "updPass", "updNotes",
     "newPass", "newNotes",
     "codeRead", "codeUpdate", "codeDelete", "codeTrash", "codeSave",
-    "bkKey", "bk2FA", "impKey", "imp2FA", "devKey", "dev2FA"
+    "bkKey", "bk2FA", "impKey", "imp2FA", "devKey", "dev2FA",
+    "inputSeedLogin", "inputHexLogin"
   ].forEach(id => { $(id).value = ""; });
   $("newUser").value = "";
   $("txtDecryptedNote").textContent = "";
@@ -349,12 +350,12 @@ function renderScreenByState() {
     notify("wrn", "🔒 Extension locked on <strong>" + currentDevId + "</strong> (RAM cleared). 👆 Enter your quick PIN above to unlock <strong>" + currentSrvId + "</strong>.");
   } else {
     $("stepLinkDevice").hidden = false;
-    $("boxPinNewDevice").hidden = Boolean(d.keyB[currentSrvId]);
+    $("boxPinNewDevice").hidden = Boolean(d.keyB[currentSrvId]) && s.keysA.has(currentDevId);
     $("codeLogin").value = "";
     const revoked = Boolean(d.keyB[currentSrvId]) && !s.keysA.has(currentDevId);
     if (revoked) {
-      updateT1Highlight(null);
-      notify("err", "🚫 Device revoked on <strong>" + currentSrvId + "</strong>.");
+      updateT1Highlight(currentSrvId.toLowerCase());
+      notify("err", "🚫 Device revoked on <strong>" + currentSrvId + "</strong>. To link it again, enter the recovery phrase, a new PIN and <strong>2FA " + currentSrvId + "</strong>.");
     } else {
       updateT1Highlight(currentSrvId.toLowerCase());
       notify("ok", "🔑 👆 Enter your recovery phrase for <strong>" + currentSrvId + "</strong> and 👇 copy <strong>2FA " + currentSrvId + "</strong> below.");
@@ -363,6 +364,7 @@ function renderScreenByState() {
 }
 
 $("selectDevice").onchange = () => {
+  clearSensitiveDisplay();
   currentDevId = $("selectDevice").value;
   extView = "daily";
   last2FAInputId = null;
@@ -370,6 +372,7 @@ $("selectDevice").onchange = () => {
 };
 
 $("selectServer").onchange = () => {
+  clearSensitiveDisplay();
   currentSrvId = $("selectServer").value;
   extView = "daily";
   last2FAInputId = null;
@@ -431,19 +434,15 @@ $("btnGenSeed").onclick = () => {
 $("inputSeed0").oninput = () => {
   renderSeedGrid($("inputSeed0").value);
   const hex = wordsToExactHex($("inputSeed0").value);
-  if (hex) {
-    $("inputHex0").value = hex;
-    $("lblHexLen").textContent = hex.length;
-  }
+  $("inputHex0").value = hex || "";
+  if (hex) $("lblHexLen").textContent = hex.length;
 };
 
 $("inputHex0").oninput = () => {
   const words = exactHexToWords($("inputHex0").value);
-  if (words) {
-    $("inputSeed0").value = words;
-    $("lblHexLen").textContent = $("inputHex0").value.trim().length;
-    renderSeedGrid(words);
-  }
+  $("inputSeed0").value = words || "";
+  renderSeedGrid(words || "");
+  if (words) $("lblHexLen").textContent = $("inputHex0").value.trim().length;
 };
 
 $("btnCopyWords").onclick = async () => {
@@ -540,11 +539,12 @@ $("btnLinkDevice").onclick = async () => {
   if (derived.authHashHex !== s.authHashHex) {
     return notify("err", "❌ Phrase does not match the vault on <strong>" + currentSrvId + "</strong>.");
   }
+  const needsBinding = !d.keyB[currentSrvId] || !s.keysA.has(currentDevId);
+  const newPin = $("inputPinNewDevice").value.trim();
+  if (needsBinding && !/^\d{4,6}$/.test(newPin)) return notify("err", "❌ Choose a 4–6 digit PIN for " + currentDevId + ".");
   if (!verifyAndBurn2FA(currentSrvId.toLowerCase(), $("codeLogin").value)) return;
 
-  if (!d.keyB[currentSrvId]) {
-    const newPin = $("inputPinNewDevice").value.trim();
-    if (!/^\d{4,6}$/.test(newPin)) return notify("err", "❌ Choose a 4–6 digit PIN for " + currentDevId + ".");
+  if (needsBinding) {
     s.pins.set(currentDevId, { pin: newPin, failures: 0 });
     await bindDeviceToServer(currentDevId, currentSrvId, derived.keyC);
   }
@@ -586,6 +586,11 @@ $("btnUnlockPin").onclick = async () => {
     d.keyB[currentSrvId] = null;
     s.keysA.delete(currentDevId);
     s.pins.delete(currentDevId);
+    for (const srvId of ["S1", "S2"]) {
+      d.keyCRAM[srvId] = null;
+      d.keyIRAM[srvId] = null;
+      d.session[srvId] = false;
+    }
     clearSensitiveDisplay();
     renderScreenByState();
     return notify("err", "🚫 <strong>" + currentSrvId + " wiped PIN &amp; device binding</strong> after 3 failures. Use your seed phrase + 2FA to re-link.");

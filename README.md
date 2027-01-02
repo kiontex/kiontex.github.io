@@ -1,5 +1,7 @@
 # One Key at a Time
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25776923.svg)](https://doi.org/10.5281/zenodo.25776923)
+
 **A zero-knowledge, origin-bound password manager architecture that releases a single credential at a time.**
 
 **[Try the Live Interactive Demo](https://kiontex.github.io)** · **[Read the Technical Specification (PSEUDOCODE.md)](PSEUDOCODE.md)**
@@ -42,7 +44,11 @@ Most password managers decrypt **your entire vault into RAM** the moment you ent
 This architecture intentionally prioritizes operational security over invisible convenience:
 * **Deliberate user interaction:** Autofilling or saving requires approving the action with the offline token (`T1`). There is no silent background autofill.
 * **No recovery without your seed:** Because the server has zero knowledge, losing your BIP-39 phrase (`12–24` words) with no backup or linked device means the vault cannot be recovered.
-* **Current scope (Prototype v1.0.0):** This repository currently hosts a self-contained browser demo simulating `D1/D2`, `S1/S2`, the browser tab, and `T1` in memory using real client-side cryptography; refreshing the page resets the simulated environment.
+* **Current scope (Prototype v1.0.1):** This repository currently hosts a self-contained browser demo simulating `D1/D2`, `S1/S2`, the browser tab, and `T1` in memory using real client-side cryptography; refreshing the page resets the simulated environment.
+
+* **Anti-phishing is heuristic:** it compares only the first hostname label, so it can miss lookalikes or raise false alarms. It does not yet compare registrable domains.
+* **Open design question (known hosts):** with a blind server and one-entry decryption, the protocol does not yet define how a new device obtains the list of known sites.
+* **2FA codes are not bound to an operation:** a compromised device could use a code typed for one action to perform another.
 
 ---
 
@@ -50,7 +56,7 @@ This architecture intentionally prioritizes operational security over invisible 
 
 * `index.html` — Interactive prototype UI (Browser, Extension, Offline Token `T1`, and Settings).
 * `app.js` — Client cryptography (`PBKDF2`, `HKDF`, `AES-256-GCM`, `HMAC`), anti-phishing detector, and RAM lifecycle.
-* `seed.js` — Exact bidirectional converter between BIP-39 seed phrases (`12/15/18/24` words) and hexadecimal entropy.
+* `seed.js` — Bidirectional converter between BIP-39 seed phrases (`12/15/18/24` words, checksum verified) and hexadecimal entropy.
 * `wordlist-en.js` — Official English BIP-39 wordlist (2048 words).
 * `PSEUDOCODE.md` — Formal protocol specification and rules (source of truth).
 * `LICENSE` — MIT License.
@@ -59,7 +65,7 @@ This architecture intentionally prioritizes operational security over invisible 
 
 ## Roadmap
 
-### Phase 1 — Specification & Self-Contained Prototype (Completed · v1.0.0)
+### Phase 1 — Specification & Self-Contained Prototype (Completed · v1.0.1)
 * [x] **Zero-knowledge core:** Blind servers (`S1`/`S2`), per-device binding (`Key A ↔ Key B`), `PBKDF2` + `HKDF` derivation, and origin-bound `AES-GCM` encryption (`AAD`).
 * [x] **Anti-phishing defense:** Unencrypted HTTP blocking, Punycode/homoglyph/brand-substring/Levenshtein checks, and explicit new-URL confirmation.
 * [x] **Full entry lifecycle:** 1-step save & update + 2FA, extension-only private notes, 30-day password history, trash, and automatic purge.
@@ -78,6 +84,8 @@ This architecture intentionally prioritizes operational security over invisible 
 
 ---
 
-## License
+## Credits & License
 
-This project is distributed under the [MIT License](LICENSE).
+* **Author:** `Kiontex`
+* **EDA Team:** Gemini · Claude · Alex
+* **License:** Distributed under the [MIT License](LICENSE).
